@@ -1,0 +1,32 @@
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+
+  /* Dark theme for React Flow's built-in parts (v13 has no colorMode prop). */
+  --xy-background-color: var(--bg);
+  --xy-background-pattern-color: #1e293b;
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: rgb(2 6 23 / 0.7);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-raised);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-color-hover: var(--text);
+  --xy-controls-button-border-color: var(--border);
+  --xy-attribution-background-color: transparent;
+}
+
+/* Our custom nodes draw their own box; remove React Flow's default node chrome. */
+.canvas :global(.react-flow__node-component),
+.canvas :global(.react-flow__node-zone) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.canvas :global(.react-flow__minimap),
+.canvas :global(.react-flow__controls) {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}

@@ -1,0 +1,152 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 190px;
+  min-height: 62px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--text);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+/* Cards that hold containers (pods) are wider; keep in sync with POD in the data files. */
+.withContainers {
+  width: 230px;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font: 700 10px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.02em;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Top-right badge: a port (e.g. :6443) or, for pods, the pod IP. */
+.badge {
+  position: absolute;
+  top: -13px;
+  right: 10px;
+  display: flex;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 25%, var(--bg));
+  color: color-mix(in srgb, var(--accent) 35%, #fff);
+  font: 700 13px/1.4 var(--font-geist-mono), monospace;
+}
+
+.ipBadge {
+  font-size: 12px;
+}
+
+.badgeKey {
+  color: var(--accent);
+}
+
+/* ---------- Containers inside a pod ---------- */
+
+.containers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.containerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.containerName {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.containerImage {
+  overflow: hidden;
+  color: var(--text-muted);
+  font: 10px var(--font-geist-mono), monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.containerPort {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: color-mix(in srgb, var(--accent) 35%, #fff);
+  font: 700 12px/1.4 var(--font-geist-mono), monospace;
+}
+
+.optional {
+  border-style: dashed;
+  border-left-style: dashed;
+}
+
+.selected,
+.focus {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 6px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.dim {
+  opacity: 0.25;
+}

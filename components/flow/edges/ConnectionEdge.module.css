@@ -1,0 +1,20 @@
+.label {
+  position: absolute;
+  /* Edges between nodes inside zones are raised above nodes; keep labels above those edges. */
+  z-index: 2000;
+  padding: 3px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  /* Solid, tinted background so the text never mixes with lines behind it. */
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  color: color-mix(in srgb, var(--accent) 35%, #fff);
+  font: 600 13px/1.4 var(--font-geist-mono), monospace;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.strong {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
+}

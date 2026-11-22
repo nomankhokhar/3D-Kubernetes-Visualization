@@ -1,0 +1,18 @@
+/** The course modules. Add `href` when a module's visual is ready. */
+export type CourseModule = { number: number; title: string; description: string; href?: string };
+
+export const MODULES: CourseModule[] = [
+  {
+    number: 1,
+    title: "Core Concepts",
+    description: "Cluster architecture: control plane, worker nodes and how every part connects.",
+    href: "/core-concepts",
+  },
+  { number: 2, title: "Scheduling", description: "Taints, affinity, resources, static pods, priority." },
+  { number: 3, title: "Logging & Monitoring", description: "Metrics server and container logs." },
+  { number: 4, title: "Application Lifecycle", description: "Rollouts, ConfigMaps, Secrets, autoscaling." },
+  { number: 5, title: "Cluster Maintenance", description: "Drain, upgrades, etcd backup & restore." },
+  { number: 6, title: "Security", description: "TLS, kubeconfig, RBAC, network policies." },
+  { number: 7, title: "Storage", description: "Volumes, PV, PVC, StorageClasses." },
+  { number: 8, title: "Networking", description: "CNI, Services, DNS, Ingress, Gateway API." },
+];

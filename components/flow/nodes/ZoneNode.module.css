@@ -1,0 +1,49 @@
+.zone {
+  width: 100%;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.selected {
+  border-color: var(--accent);
+}
+
+/* An area inside a machine: dashed border, one-line smaller title. */
+.compact {
+  border-style: dashed;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.compact .header {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 12px;
+}
+
+.compact .title {
+  font-size: 10px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+}
+
+.title {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font: 11px var(--font-geist-mono), monospace;
+}

@@ -1,0 +1,37 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #326ce5;
+  color: #fff;
+  font: 700 10px var(--font-geist-mono), monospace;
+}
+
+.divider {
+  color: var(--border);
+}
+
+.section {
+  color: var(--text-muted);
+  font-size: 14px;
+}
