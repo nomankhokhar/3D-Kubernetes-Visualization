@@ -19,8 +19,8 @@
     transform 0.2s;
 }
 
-/* Cards that hold containers (pods) are wider; keep in sync with POD in the data files. */
-.withContainers {
+/* Cards with containers or facts are wider; keep in sync with WIDE in the data files. */
+.wide {
   width: 230px;
 }
 
@@ -133,6 +133,52 @@
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   color: color-mix(in srgb, var(--accent) 35%, #fff);
   font: 700 12px/1.4 var(--font-geist-mono), monospace;
+}
+
+/* ---------- Facts (key / value rows) ---------- */
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.factKey {
+  color: var(--text-muted);
+}
+
+.factValue {
+  color: color-mix(in srgb, var(--accent) 30%, #fff);
+  font: 600 11px var(--font-geist-mono), monospace;
+  text-align: right;
+}
+
+/* ---------- Label chips ---------- */
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+}
+
+.label {
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 25%, #fff);
+  font: 10px/1.5 var(--font-geist-mono), monospace;
 }
 
 .optional {

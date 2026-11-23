@@ -5,7 +5,7 @@ export const MODULES: CourseModule[] = [
   {
     number: 1,
     title: "Core Concepts",
-    description: "Cluster architecture: control plane, worker nodes and how every part connects.",
+    description: "Macro: control plane + worker nodes. Micro: namespaces, Deployments, ReplicaSets, pods and Services.",
     href: "/core-concepts",
   },
   { number: 2, title: "Scheduling", description: "Taints, affinity, resources, static pods, priority." },

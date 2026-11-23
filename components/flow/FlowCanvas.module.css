@@ -24,9 +24,31 @@
   background: transparent;
 }
 
+/* Zoom controls: a bit away from the top and right edges. */
+.canvas :global(.react-flow__controls) {
+  margin: 28px 32px 0 0;
+}
+
+/* Bigger zoom / fit buttons so they're easy to see and click. */
+.canvas :global(.react-flow__controls-button) {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+}
+
+.canvas :global(.react-flow__controls-button svg) {
+  max-width: 18px;
+  max-height: 18px;
+}
+
 .canvas :global(.react-flow__minimap),
 .canvas :global(.react-flow__controls) {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 10px;
+}
+
+/* Holding Ctrl / ⌘: show that boxes can be dragged now. */
+.unlocked :global(.react-flow__node) {
+  cursor: grab;
 }

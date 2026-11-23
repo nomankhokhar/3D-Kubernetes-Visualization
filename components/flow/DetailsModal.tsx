@@ -1,15 +1,31 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import type { Details } from "@/lib/details";
-import styles from "./DetailsPanel.module.css";
+import styles from "./DetailsModal.module.css";
 
 type Props = { details: Details; onClose: () => void };
 
-/** Side panel that explains the clicked part or arrow in simple words. */
-export function DetailsPanel({ details, onClose }: Props) {
+/** Modal that explains the clicked part or arrow in simple words. Esc / ✕ / click outside closes it. */
+export function DetailsModal({ details, onClose }: Props) {
   const { accent, eyebrow, title, port, summary, points, commands, examTrap } = details;
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
-    <aside className={styles.panel} style={{ "--accent": accent } as CSSProperties}>
+    <div className={styles.backdrop} onClick={onClose}>
+      <div
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        style={{ "--accent": accent } as CSSProperties}
+        onClick={(e) => e.stopPropagation()}
+      >
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>{eyebrow}</p>
@@ -44,11 +60,12 @@ export function DetailsPanel({ details, onClose }: Props) {
           <p className={styles.trap}>{examTrap}</p>
         </Section>
       )}
-    </aside>
+      </div>
+    </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={styles.section}>
       <h3 className={styles.sectionTitle}>{title}</h3>

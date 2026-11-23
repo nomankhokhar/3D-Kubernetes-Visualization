@@ -13,6 +13,7 @@ export const KIND_THEME: Record<ComponentKind, KindTheme> = {
   proxy: { color: "#06b6d4", icon: "KP", label: "Node networking" },
   runtime: { color: "#f97316", icon: "CR", label: "Container runtime" },
   pod: { color: "#84cc16", icon: "POD", label: "Workload" },
+  service: { color: "#14b8a6", icon: "SVC", label: "Service (stable IP + DNS name)" },
 };
 
 type ConnectionTheme = { color: string; dashed: boolean; label: string; hint: string };
@@ -23,6 +24,8 @@ export const CONNECTION_THEME: Record<ConnectionKind, ConnectionTheme> = {
   storage: { color: "#fbbf24", dashed: false, label: "Storage", hint: "Read / write cluster state" },
   runtime: { color: "#fb923c", dashed: false, label: "Runtime", hint: "Start / stop containers" },
   network: { color: "#22d3ee", dashed: true, label: "Pod network", hint: "Traffic between pods" },
+  traffic: { color: "#34d399", dashed: false, label: "Service → pod", hint: "Service forwards to targetPort" },
+  dns: { color: "#e879f9", dashed: true, label: "DNS lookup", hint: "Name → ClusterIP via CoreDNS" },
 };
 
 type ZoneTheme = { color: string; label: string; /** smaller title, for areas inside a machine */ compact?: boolean };
@@ -32,4 +35,8 @@ export const ZONE_THEME: Record<ZoneVariant, ZoneTheme> = {
   worker: { color: "#10b981", label: "Machine" },
   "node-components": { color: "#64748b", label: "Area inside a worker", compact: true },
   pods: { color: "#84cc16", label: "Area inside a worker", compact: true },
+  "cp-components": { color: "#3b82f6", label: "Area inside the control plane", compact: true },
+  namespace: { color: "#818cf8", label: "Namespace", compact: true },
+  deployment: { color: "#f472b6", label: "Deployment · owns ReplicaSets", compact: true },
+  replicaset: { color: "#c084fc", label: "ReplicaSet · owns Pods", compact: true },
 };

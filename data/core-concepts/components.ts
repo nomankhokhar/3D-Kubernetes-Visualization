@@ -12,6 +12,22 @@ const etcdFlags = [
   "  --key=/etc/kubernetes/pki/etcd/server.key",
 ];
 
+export const CP_COMPONENTS_AREA: ZoneData = {
+  variant: "cp-components",
+  title: "Control plane components",
+  summary:
+    "The brain's parts. On kubeadm clusters each one is a static pod in kube-system, started by the control plane's kubelet from /etc/kubernetes/manifests.",
+  commands: ["ls /etc/kubernetes/manifests", "kubectl get pods -n kube-system"],
+};
+
+export const CP_PODS_AREA: ZoneData = {
+  variant: "pods",
+  title: "Pods",
+  summary:
+    "Pods running on the control plane machine. On lab clusters CoreDNS often runs here. (The control plane parts themselves are static pods too.)",
+  commands: ["kubectl get pods -n kube-system -o wide"],
+};
+
 export const CONTROL_PLANE_ZONE: ZoneData = {
   variant: "control-plane",
   title: "Control Plane",

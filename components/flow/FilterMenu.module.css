@@ -1,0 +1,140 @@
+.menu {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 13px var(--font-geist-sans), sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+
+.trigger:hover,
+.open {
+  background: var(--surface-raised);
+}
+
+.funnel {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #326ce5;
+  color: #fff;
+  font-size: 11px;
+}
+
+.caret {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 280px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  transform: translateX(-50%);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 0;
+}
+
+.groupTitle {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.check:hover {
+  background: var(--surface-raised);
+}
+
+.check input {
+  width: 15px;
+  height: 15px;
+  accent-color: #326ce5;
+  cursor: pointer;
+}
+
+.checkText {
+  display: flex;
+  flex-direction: column;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.swatch {
+  width: 22px;
+  border-top: 2px solid var(--accent);
+}
+
+.dashed {
+  border-top-style: dashed;
+}
+
+.reset {
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reset:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+
+.reset:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}

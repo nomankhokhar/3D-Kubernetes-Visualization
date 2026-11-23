@@ -21,11 +21,24 @@ import {
   type Neighbourhood,
 } from "@/lib/flow-helpers";
 import { getDetails } from "@/lib/details";
+import { applyFilters, SHOW_EVERYTHING } from "@/lib/filters";
+import { useHeldKey } from "@/lib/hooks/use-held-key";
 import { KIND_THEME } from "@/lib/theme";
-import type { ConnectionEdgeType, FlowNode, Selection } from "@/lib/types";
+import type {
+  ConnectionEdgeType,
+  ConnectionKind,
+  FilterState,
+  FlowNode,
+  SectionFilter,
+  Selection,
+} from "@/lib/types";
 import { edgeTypes, nodeTypes } from "./registry";
-import { DetailsPanel } from "./DetailsPanel";
+import { DetailsModal } from "./DetailsModal";
+import { DisplayContext } from "./display-context";
+import { FilterMenu } from "./FilterMenu";
 import { Legend } from "./Legend";
+import { ResetLayoutButton } from "./ResetLayoutButton";
+import { FIT_VIEW } from "./fit-view";
 import styles from "./FlowCanvas.module.css";
 
 type Props = {
@@ -33,16 +46,25 @@ type Props = {
   subtitle?: string;
   initialNodes: FlowNode[];
   edges: ConnectionEdgeType[];
+  /** Parts that the Filter dropdown can switch off. */
+  sections?: SectionFilter[];
 };
 
 /**
  * Shared canvas for every module: zoom/pan, minimap, legend,
  * hover-to-trace and click-for-details. Modules only pass data.
  */
-export function FlowCanvas({ title, subtitle, initialNodes, edges }: Props) {
-  const [nodes, , onNodesChange] = useNodesState<FlowNode>(initialNodes);
+const NO_SECTIONS: SectionFilter[] = [];
+const MOVE_KEYS = ["Control", "Meta"];
+
+export function FlowCanvas({ title, subtitle, initialNodes, edges, sections = NO_SECTIONS }: Props) {
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initialNodes);
+  const resetLayout = useCallback(() => setNodes(initialNodes), [setNodes, initialNodes]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [filters, setFilters] = useState<FilterState>(SHOW_EVERYTHING);
+  // Boxes are locked. Hold Ctrl (or ⌘ on Mac) to drag them; their lines follow.
+  const unlocked = useHeldKey(MOVE_KEYS);
 
   // Hover wins over selection, so you can still explore while the panel is open.
   const focus = useMemo((): Neighbourhood | null => {
@@ -52,9 +74,21 @@ export function FlowCanvas({ title, subtitle, initialNodes, edges }: Props) {
     return edge ? neighbourhoodOfEdge(edge) : null;
   }, [hoveredId, selection, edges]);
 
-  const view = useMemo(
-    () => applyEmphasis(nodes, edges, focus, selection?.type === "edge" ? selection.id : null),
-    [nodes, edges, focus, selection],
+  // Filter first (hide switched-off parts and lines), then light up what's hovered / selected.
+  const view = useMemo(() => {
+    const visible = applyFilters(nodes, edges, filters, sections);
+    return applyEmphasis(
+      visible.nodes,
+      visible.edges,
+      focus,
+      selection?.type === "edge" ? selection.id : null,
+    );
+  }, [nodes, edges, filters, sections, focus, selection]);
+
+  // Legend explains only the line kinds this diagram uses, in first-seen order.
+  const kinds = useMemo(
+    () => [...new Set(edges.flatMap((e) => (e.data ? [e.data.kind] : [])))] as ConnectionKind[],
+    [edges],
   );
 
   const details = useMemo(() => getDetails(selection, nodes, edges), [selection, nodes, edges]);
@@ -75,37 +109,45 @@ export function FlowCanvas({ title, subtitle, initialNodes, edges }: Props) {
   const clearSelection = useCallback(() => setSelection(null), []);
 
   return (
-    <div className={styles.canvas}>
-      <ReactFlow<FlowNode, ConnectionEdgeType>
-        nodes={view.nodes}
-        edges={view.edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onNodeMouseEnter={onNodeMouseEnter}
-        onNodeMouseLeave={onNodeMouseLeave}
-        onNodeClick={onNodeClick}
-        onEdgeClick={onEdgeClick}
-        onPaneClick={clearSelection}
-        nodesConnectable={false}
-        fitView
-        fitViewOptions={{ padding: 0.04 }}
-        minZoom={0.2}
-      >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
-        <Panel position="top-left">
-          <Legend title={title} subtitle={subtitle} />
-        </Panel>
-        <Controls showInteractive={false} />
-        <MiniMap<FlowNode>
-          style={{ width: 150, height: 100 }}
-          pannable
-          zoomable
-          nodeColor={(n) => (n.type === "component" ? KIND_THEME[n.data.kind].color : "transparent")}
-          nodeStrokeColor={(n) => (n.type === "zone" ? "#334155" : "transparent")}
-        />
-      </ReactFlow>
-      {details && <DetailsPanel details={details} onClose={clearSelection} />}
-    </div>
+    <DisplayContext.Provider value={filters.display}>
+      <div className={`${styles.canvas} ${unlocked ? styles.unlocked : ""}`}>
+        <ReactFlow<FlowNode, ConnectionEdgeType>
+          nodes={view.nodes}
+          edges={view.edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodesChange={onNodesChange}
+          onNodeMouseEnter={onNodeMouseEnter}
+          onNodeMouseLeave={onNodeMouseLeave}
+          onNodeClick={onNodeClick}
+          onEdgeClick={onEdgeClick}
+          onPaneClick={clearSelection}
+          nodesConnectable={false}
+        nodesDraggable={unlocked}
+          fitView
+          fitViewOptions={FIT_VIEW}
+          minZoom={0.2}
+        >
+          <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
+          <Panel position="top-left">
+            <Legend title={title} subtitle={subtitle} kinds={kinds} />
+          </Panel>
+          <Panel position="top-center">
+            <FilterMenu value={filters} onChange={setFilters} sections={sections} kinds={kinds} />
+          </Panel>
+          <Controls position="top-right" showInteractive={false}>
+            <ResetLayoutButton onReset={resetLayout} />
+          </Controls>
+          <MiniMap<FlowNode>
+            style={{ width: 150, height: 100 }}
+            pannable
+            zoomable
+            nodeColor={(n) => (n.type === "component" ? KIND_THEME[n.data.kind].color : "transparent")}
+            nodeStrokeColor={(n) => (n.type === "zone" ? "#334155" : "transparent")}
+          />
+        </ReactFlow>
+        {details && <DetailsModal details={details} onClose={clearSelection} />}
+      </div>
+    </DisplayContext.Provider>
   );
 }
