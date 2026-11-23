@@ -19,7 +19,11 @@ import {
 } from "./components";
 import {
   BROWSER,
+  CLOUD_LB,
+  EXTERNAL_DB,
+  NAMESPACE_LIST,
   deployment,
+  nakedPod,
   namespace,
   replicaPod,
   replicaSet,
@@ -50,9 +54,11 @@ const PAD = 15;
 const ZONE_HEAD = 52; // control plane / worker title + subtitle
 const AREA_TOP = 45; // first child inside an area (one-line header)
 const BOX_TOP = 40; // first child inside a namespace / deployment / replicaset box
-const POD_H = 159; // pod: head + 1 container + 2 label rows
 const POD_GAP = 20;
-const POD_STEP = POD_H + POD_GAP;
+// Pod card height: head + container rows + label-chip rows (measured).
+const POD_BASE_H = 62;
+const CONTAINER_H = 49;
+const LABEL_ROW_H = 24;
 const factCardH = (facts: number) => 75 + 17 * facts; // service card
 const RS_W = PAD + WIDE + PAD; // 260
 const DEP_W = PAD + RS_W + PAD; // 290
@@ -94,6 +100,8 @@ const NAMESPACE_NOTES = {
   frontend: "The web tier: the web Deployment and the NodePort Service users hit.",
   backend: "The data tier. Web pods in frontend reach redis here by its DNS name redis.backend.",
   "kube-system": "Kubernetes' own parts: CoreDNS, kube-proxy and the control plane static pods.",
+  default:
+    "Where things go when you don't give -n. Here: a bare nginx pod made with kubectl run, behind a LoadBalancer Service.",
 } as const;
 type Ns = keyof typeof NAMESPACE_NOTES;
 const nsData = (name: Ns) =>
@@ -107,12 +115,15 @@ const nsData = (name: Ns) =>
 
 type PodSpec = { id: string; data: ComponentData };
 
+const podH = (p: PodSpec) =>
+  POD_BASE_H + CONTAINER_H * (p.data.containers?.length ?? 0) + LABEL_ROW_H * (p.data.labels?.length ?? 0);
+
 function podOf(
   w: WorkloadInput,
   suffix: string,
   ip: string,
   node: string,
-  container: ContainerSpec,
+  containers: ContainerSpec[],
 ): PodSpec {
   const rsName = `${w.name}-${w.hash}`;
   return {
@@ -122,23 +133,39 @@ function podOf(
       ip,
       node,
       owner: rsName,
-      containers: [container],
+      containers,
       labels: [w.selector, `pod-template-hash=${w.hash}`],
     }),
   };
 }
 
-const NGINX: ContainerSpec = { name: "nginx", image: "nginx:1.27", port: 80 };
-const REDIS_C: ContainerSpec = { name: "redis", image: "redis:7-alpine", port: 6379 };
-const COREDNS_C: ContainerSpec = { name: "coredns", image: "registry.k8s.io/coredns", port: 53 };
+// The multi-container pod from the notes: nginx-proxy takes the request on :8080 and
+// forwards it to app on localhost:3000 (same pod = same network).
+const WEB_C: ContainerSpec[] = [
+  { name: "nginx-proxy", image: "nginx:1.27", port: 8080 },
+  { name: "app", image: "node:18-alpine", port: 3000 },
+];
+const REDIS_C: ContainerSpec[] = [{ name: "redis", image: "redis:7-alpine", port: 6379 }];
+const COREDNS_C: ContainerSpec[] = [{ name: "coredns", image: "registry.k8s.io/coredns", port: 53 }];
 
 const PODS = {
-  webA: podOf(WEB, "x2k4p", "10.244.1.2", "node01", NGINX),
-  webB: podOf(WEB, "r5t7w", "10.244.1.4", "node01", NGINX),
-  webC: podOf(WEB, "m8q1z", "10.244.2.2", "node02", NGINX),
+  webA: podOf(WEB, "x2k4p", "10.244.1.2", "node01", WEB_C),
+  webB: podOf(WEB, "r5t7w", "10.244.1.4", "node01", WEB_C),
+  webC: podOf(WEB, "m8q1z", "10.244.2.2", "node02", WEB_C),
   redis: podOf(REDIS, "q7w2e", "10.244.2.3", "node02", REDIS_C),
   dnsA: podOf(COREDNS, "a1b2c", "10.244.0.2", "controlplane", COREDNS_C),
   dnsB: podOf(COREDNS, "d3e4f", "10.244.0.3", "controlplane", COREDNS_C),
+  // Made with `kubectl run nginx --image=nginx` — no Deployment, no ReplicaSet.
+  nginx: {
+    id: "pod-nginx",
+    data: nakedPod({
+      name: "nginx",
+      ip: "10.244.1.6",
+      node: "node01",
+      containers: [{ name: "nginx", image: "nginx", port: 80 }],
+      labels: ["run=nginx"],
+    }),
+  },
 };
 
 const SERVICES = {
@@ -148,9 +175,10 @@ const SERVICES = {
     type: "NodePort",
     clusterIP: "10.96.12.5",
     port: "80",
-    targetPort: "80",
+    targetPort: "8080", // nginx-proxy listens on 8080: port and targetPort differ
     nodePort: "30080",
     selector: "app=web",
+    endpoints: ["10.244.1.2:8080", "10.244.1.4:8080", "10.244.2.2:8080"],
   }),
   redis: service({
     name: "redis",
@@ -160,6 +188,26 @@ const SERVICES = {
     port: "6379",
     targetPort: "6379",
     selector: "app=redis",
+    endpoints: ["10.244.2.3:6379"],
+  }),
+  // DNS alias to a database outside the cluster: no selector, no pods.
+  externalDb: service({
+    name: "payments-db",
+    ns: "backend",
+    type: "ExternalName",
+    externalName: "db.example.com",
+  }),
+  lb: service({
+    name: "nginx-lb",
+    ns: "default",
+    type: "LoadBalancer",
+    clusterIP: "10.96.88.20",
+    externalIP: "203.0.113.10",
+    port: "80",
+    targetPort: "80",
+    nodePort: "31000",
+    selector: "run=nginx",
+    endpoints: ["10.244.1.6:80"],
   }),
   dns: {
     ...service({
@@ -170,6 +218,7 @@ const SERVICES = {
       port: "53/UDP",
       targetPort: "53",
       selector: "k8s-app=kube-dns",
+      endpoints: ["10.244.0.2:53", "10.244.0.3:53"],
     }),
     summary:
       "The cluster's phone book. Every pod's /etc/resolv.conf points to 10.96.0.10. CoreDNS answers 'what is the IP of redis.backend?' with that Service's ClusterIP.",
@@ -178,8 +227,20 @@ const SERVICES = {
 
 /* ======================= Namespace box ======================= */
 
-/** One app in one namespace on one node: pods (owned by Deployment ⊃ ReplicaSet) + its Service. */
-type App = { ns: Ns; w: WorkloadInput; svc: ComponentData; port: number; pods: PodSpec[] };
+/**
+ * One app in one namespace on one node: its pods, the Service in front of them, and
+ * (when `w` is set) the Deployment ⊃ ReplicaSet that own them. `extra` = another Service in
+ * the same namespace that has no pods here (e.g. ExternalName), drawn under the first one.
+ */
+type App = {
+  ns: Ns;
+  w?: WorkloadInput;
+  svc: ComponentData;
+  /** targetPort, shown on the Service → pod lines */
+  port: number;
+  pods: PodSpec[];
+  extra?: ComponentData;
+};
 
 /**
  * Namespace box:  [Deployment ⊃ ReplicaSet ⊃ pods]  ◀── [Service]
@@ -187,34 +248,48 @@ type App = { ns: Ns; w: WorkloadInput; svc: ComponentData; port: number; pods: P
  */
 function namespaceLayout(app: App) {
   const n = app.pods.length;
-  const rsH = BOX_TOP + n * POD_STEP - POD_GAP + PAD;
+  const heights = app.pods.map(podH);
+  const podsH = heights.reduce((a, h) => a + h, 0) + POD_GAP * (n - 1);
+  const rsH = BOX_TOP + podsH + PAD;
   const depH = BOX_TOP + rsH + PAD;
+  const podsTop = app.w ? BOX_TOP * 3 : BOX_TOP; // namespace → (deployment → replicaset →) first pod
+  const podTops = heights.map((_, i) => heights.slice(0, i).reduce((a, h) => a + h + POD_GAP, 0));
+  const podCentre = (i: number) => podsTop + podTops[i] + heights[i] / 2;
+  const groupBottom = app.w ? BOX_TOP + depH : podsTop + podsH;
   const svcH = factCardH(app.svc.facts?.length ?? 0);
-  const podsTop = BOX_TOP * 3; // namespace → deployment → replicaset → first pod
-  const podCentre = (i: number) => podsTop + i * POD_STEP + POD_H / 2;
   const svcPos = {
     x: PAD + DEP_W + SVC_GAP,
     y: Math.max(BOX_TOP, (podCentre(0) + podCentre(n - 1)) / 2 - svcH / 2),
   };
-  const size = { width: NS_W, height: Math.max(BOX_TOP + depH, svcPos.y + svcH) + PAD };
-  return { n, rsH, depH, svcH, podCentre, svcPos, size };
+  const extraH = app.extra ? factCardH(app.extra.facts?.length ?? 0) : 0;
+  const extraPos = { x: svcPos.x, y: svcPos.y + svcH + 30 };
+  const bottom = Math.max(groupBottom, svcPos.y + svcH, app.extra ? extraPos.y + extraH : 0);
+  const size = { width: NS_W, height: bottom + PAD };
+  return { n, rsH, depH, podTops, podCentre, svcH, svcPos, extraH, extraPos, size };
 }
 
 function namespaceBox(id: string, parentId: string, pos: XY, abs: XY, app: App) {
-  const { n, rsH, depH, svcH, podCentre, svcPos, size } = namespaceLayout(app);
-  const ids = { dep: `${id}-deploy`, rs: `${id}-rs`, svc: `${id}-svc` };
+  const { n, rsH, depH, podTops, podCentre, svcH, svcPos, extraH, extraPos, size } = namespaceLayout(app);
+  const ids = { dep: `${id}-deploy`, rs: `${id}-rs`, svc: `${id}-svc`, extra: `${id}-svc2` };
+  const podParent = app.w ? ids.rs : id;
 
   const nodes: FlowNode[] = [
     zone(id, pos, size, nsData(app.ns), parentId),
-    zone(ids.dep, { x: PAD, y: BOX_TOP }, { width: DEP_W, height: depH }, deployment(app.w), id),
-    zone(ids.rs, { x: PAD, y: BOX_TOP }, { width: RS_W, height: rsH }, replicaSet(app.w, n), ids.dep),
-    ...app.pods.map((p, i) => component(p.id, { x: PAD, y: BOX_TOP + i * POD_STEP }, p.data, ids.rs)),
+    ...(app.w
+      ? [
+          zone(ids.dep, { x: PAD, y: BOX_TOP }, { width: DEP_W, height: depH }, deployment(app.w), id),
+          zone(ids.rs, { x: PAD, y: BOX_TOP }, { width: RS_W, height: rsH }, replicaSet(app.w, n), ids.dep),
+        ]
+      : []),
+    ...app.pods.map((p, i) => component(p.id, { x: PAD, y: BOX_TOP + podTops[i] }, p.data, podParent)),
     component(ids.svc, svcPos, app.svc, id),
+    ...(app.extra ? [component(ids.extra, extraPos, app.extra, id)] : []),
   ];
 
   // Service → each pod. One pod: a straight line. Two pods: one goes up, one goes down,
   // turning in the gap between the Deployment box and the Service.
   const laneX = abs.x + PAD + DEP_W + 35;
+  const selector = app.svc.facts?.find((f) => f.key === "selector")?.value;
   const edges = app.pods.map((p, i) =>
     connect(
       ids.svc,
@@ -226,13 +301,20 @@ function namespaceBox(id: string, parentId: string, pos: XY, abs: XY, app: App) 
       {
         kind: "traffic",
         label: `→ :${app.port}`,
-        description: `${app.svc.title} picks a ready pod whose labels match ${app.w.selector} and forwards to targetPort ${app.port} on ${p.data.ip}. It spreads traffic across ALL matching pods, on every node.`,
+        description: `${app.svc.title} picks a ready pod whose labels match ${selector} and forwards to targetPort ${app.port} on ${p.data.ip}. It spreads traffic across ALL matching pods (its endpoints), on every node.`,
         ...(n > 1 && { lane: { x: laneX } }),
       },
     ),
   );
 
-  return { nodes, edges, size, ids, svcAbs: { ...add(abs, svcPos), h: svcH } };
+  return {
+    nodes,
+    edges,
+    size,
+    ids,
+    svcAbs: { ...add(abs, svcPos), h: svcH },
+    extraAbs: { ...add(abs, extraPos), h: extraH },
+  };
 }
 
 /** A "Pods" area holding namespace boxes, stacked top → bottom. */
@@ -258,9 +340,10 @@ const WORKER_GAP = 60;
 const SYSTEM_AREA = { x: 10, width: PAD + CARD + PAD }; // 220
 const PODS_AREA_X = 340;
 const WORKER_W = PODS_AREA_X + PODS_AREA_W + 10; // 1040
-// Lanes in the gap between the two areas (x inside the worker). Lines further down the
-// node-components column turn nearer the left, so none of them cross.
-const IN_NODE_LANES = { proxy: 255, runsLower: 285, runsUpper: 315 };
+// Lanes in the gap between the two areas (x inside the worker). Lines to lower pods turn
+// nearer the left, so they pass around the ones above instead of sharing a stretch.
+const PROXY_LANE = 255;
+const RUNS_LANES = [315, 300, 285];
 
 type ApiRoute = { at: number; laneX: number };
 type WorkerSpec = {
@@ -284,7 +367,7 @@ function workerNode({ id, name, ip, pos, apps, toApi }: WorkerSpec) {
   );
   const areaH = Math.max(pods.size.height, 345);
   const size = { width: WORKER_W, height: ZONE_HEAD + areaH + 12 };
-  const [first, second] = apps.flatMap((a) => a.pods);
+  const podList = apps.flatMap((a) => a.pods);
 
   const nodes: FlowNode[] = [
     zone(id, pos, size, workerZone(name, ip)),
@@ -316,6 +399,7 @@ function workerNode({ id, name, ip, pos, apps, toApi }: WorkerSpec) {
         label: "runs",
         description: "containerd creates the pod's containers and its shared network namespace.",
         lane: { x: pos.x + laneX },
+        labelAt: "target", // the lanes are close together; label each line next to its pod
       },
     );
 
@@ -346,14 +430,21 @@ function workerNode({ id, name, ip, pos, apps, toApi }: WorkerSpec) {
       description:
         "kubelet talks to containerd through the CRI socket (/run/containerd/containerd.sock): pull image, create container, start, stop.",
     }),
-    runs(first, 30, 50, IN_NODE_LANES.runsUpper),
-    runs(second, 70, 20, IN_NODE_LANES.runsLower),
-    connect(ids.proxy, second.id, ["right", { side: "left", at: 85 }], {
+    // containerd runs every pod on this node: one line each, from its own spot and lane.
+    ...podList.map((p, i) =>
+      runs(
+        p,
+        Math.round(30 + (40 * i) / Math.max(1, podList.length - 1)),
+        i === 0 ? 50 : 20,
+        podList.length === 2 ? RUNS_LANES[i * 2] : RUNS_LANES[i],
+      ),
+    ),
+    connect(ids.proxy, podList[1].id, ["right", { side: "left", at: 85 }], {
       kind: "network",
       label: "iptables",
       description:
         "kube-proxy does not carry traffic. It writes iptables rules on the node so a packet sent to a Service IP (like 10.96.12.5) is rewritten to a real pod IP.",
-      lane: { x: pos.x + IN_NODE_LANES.proxy },
+      lane: { x: pos.x + PROXY_LANE },
     }),
     ...pods.edges,
   ];
@@ -363,7 +454,7 @@ function workerNode({ id, name, ip, pos, apps, toApi }: WorkerSpec) {
 
 /* ======================= Control plane ======================= */
 
-const COMP_AREA = { x: 10, y: ZONE_HEAD, height: 482 };
+const COMP_AREA = { x: 10, y: ZONE_HEAD, height: 655 }; // + room for the Namespaces card
 const CP_PODS_Y = COMP_AREA.y + COMP_AREA.height + PAD;
 const CP_W = 10 + PODS_AREA_W + 10; // 710
 const COL1 = PAD; // watchers
@@ -386,7 +477,10 @@ const worker1 = workerNode({
   name: "node01",
   ip: "192.168.1.11",
   pos: { x: WORKERS_X, y: 0 },
-  apps: [{ ns: "frontend", w: WEB, svc: SERVICES.web, port: 80, pods: [PODS.webA, PODS.webB] }],
+  apps: [
+    { ns: "frontend", w: WEB, svc: SERVICES.web, port: 8080, pods: [PODS.webA, PODS.webB] },
+    { ns: "default", svc: SERVICES.lb, port: 80, pods: [PODS.nginx] },
+  ],
   toApi: {
     kubelet: { at: API_IN.w1Kubelet, laneX: LANE_OUTER },
     proxy: { at: API_IN.w1Proxy, laneX: LANE_INNER },
@@ -399,8 +493,15 @@ const worker2 = workerNode({
   ip: "192.168.1.12",
   pos: { x: WORKERS_X, y: worker1.size.height + WORKER_GAP },
   apps: [
-    { ns: "frontend", w: WEB, svc: SERVICES.web, port: 80, pods: [PODS.webC] },
-    { ns: "backend", w: REDIS, svc: SERVICES.redis, port: 6379, pods: [PODS.redis] },
+    { ns: "frontend", w: WEB, svc: SERVICES.web, port: 8080, pods: [PODS.webC] },
+    {
+      ns: "backend",
+      w: REDIS,
+      svc: SERVICES.redis,
+      port: 6379,
+      pods: [PODS.redis],
+      extra: SERVICES.externalDb,
+    },
   ],
   toApi: {
     kubelet: { at: API_IN.w2Kubelet, laneX: LANE_INNER },
@@ -446,6 +547,7 @@ const controlPlane: FlowNode[] = [
   component("etcd", { x: COL2, y: 45 }, ETCD, "cp-components"),
   component("apiserver", API_REL, API_SERVER, "cp-components"),
   component("ccm", { x: COL2, y: 375 }, CLOUD_CONTROLLER, "cp-components"),
+  component("namespaces", { x: COL1, y: 430 }, NAMESPACE_LIST, "cp-components"),
   ...cpPods.nodes,
 ];
 
@@ -509,26 +611,64 @@ const podNetwork = connect(
 
 const webSvc1 = worker1.boxes[0];
 const webSvc2 = worker2.boxes[0];
+const lbSvc = worker1.boxes[1];
+const backend = worker2.boxes[1];
 const centreY = (b: { y: number; h: number }) => b.y + b.h / 2;
-const USER_POS = { x: WORKERS_RIGHT + 160, y: (centreY(webSvc1.svcAbs) + centreY(webSvc2.svcAbs)) / 2 - 31 };
+const CARD_H = 62; // plain card (title + subtitle)
+const RIGHT_COL_X = WORKERS_RIGHT + 180;
+const USER_LANE_X = WORKERS_RIGHT + 70; // user → web-svc lines turn here
+
+// Each outside box sits level with the Service it talks to, so those lines run straight.
+const LB_H = 92; // load balancer card: title, wrapped subtitle, address badge
+const LB_POS = { x: RIGHT_COL_X, y: centreY(lbSvc.svcAbs) - LB_H / 2 };
+const EXT_DB_POS = { x: RIGHT_COL_X, y: centreY(backend.extraAbs) - CARD_H / 2 };
+// User: between the two web Services, but at least 90px below the load balancer.
+const USER_POS = {
+  x: RIGHT_COL_X,
+  y: Math.max((centreY(webSvc1.svcAbs) + centreY(webSvc2.svcAbs)) / 2 - CARD_H / 2, LB_POS.y + LB_H + 90),
+};
 
 const outside: FlowNode[] = [
   component("kubectl", { x: -260, y: API_ABS.y + 6 }, KUBECTL),
+  component("cloud-lb", LB_POS, CLOUD_LB),
   component("browser", USER_POS, BROWSER),
+  component("external-db", EXT_DB_POS, EXTERNAL_DB),
 ];
 
-// NodePort is open on EVERY node: the user can use either node's IP.
-const userEdges: ConnectionEdgeType[] = [
-  { box: webSvc1, at: 30, nodeIp: "192.168.1.11" },
-  { box: webSvc2, at: 70, nodeIp: "192.168.1.12" },
-].map(({ box, at, nodeIp }) =>
-  connect("browser", box.ids.svc, [{ side: "left", at }, "right"], {
+const outsideEdges: ConnectionEdgeType[] = [
+  // NodePort is open on EVERY node: the user can use either node's IP.
+  ...[
+    { box: webSvc1, at: 30, nodeIp: "192.168.1.11" },
+    { box: webSvc2, at: 70, nodeIp: "192.168.1.12" },
+  ].map(({ box, at, nodeIp }) =>
+    connect("browser", box.ids.svc, [{ side: "left", at }, "right"], {
+      kind: "request",
+      label: `NodePort · ${nodeIp}:30080`,
+      description: `The user opens http://${nodeIp}:30080. NodePort 30080 is open on EVERY node; kube-proxy's rules on that node send it to web-svc (port 80), which picks any web pod and forwards to targetPort 8080 — maybe on another node.`,
+      lane: { x: USER_LANE_X },
+    }),
+  ),
+  // LoadBalancer: user → cloud load balancer → a node's nodePort → nginx-lb → nginx pod.
+  connect("browser", "cloud-lb", ["top", "bottom"], {
     kind: "request",
-    label: `${nodeIp}:30080`,
-    description: `The user opens http://${nodeIp}:30080. NodePort 30080 is open on EVERY node; kube-proxy's rules on that node send it to web-svc (port 80), which picks any web pod (targetPort 80) — maybe on another node.`,
-    lane: { x: WORKERS_RIGHT + 70 },
+    label: "LoadBalancer · 203.0.113.10:80",
+    description:
+      "A different app: nginx-lb is a LoadBalancer Service, so the user opens http://203.0.113.10 — the cloud load balancer (EXTERNAL-IP of nginx-lb). No node IP or high port needed. (web-svc is a NodePort, so for web the user goes to a node directly.)",
   }),
-);
+  connect("cloud-lb", lbSvc.ids.svc, ["left", "right"], {
+    kind: "request",
+    label: "nodeIP :31000",
+    description:
+      "The cloud load balancer sends the request to nodePort 31000 on a node. A LoadBalancer Service is a NodePort Service with a cloud load balancer in front, made by cloud-controller-manager.",
+  }),
+  // ExternalName: just a DNS alias.
+  connect(backend.ids.extra, "external-db", ["right", "left"], {
+    kind: "dns",
+    label: "CNAME",
+    description:
+      "ExternalName: a pod asks DNS for payments-db.backend and CoreDNS answers with a CNAME to db.example.com. No proxying, no ports, no pods — just a name.",
+  }),
+];
 
 /* ======================= Export ======================= */
 
@@ -537,7 +677,7 @@ export const clusterEdges: ConnectionEdgeType[] = [
   ...worker1.edges,
   ...worker2.edges,
   podNetwork,
-  ...userEdges,
+  ...outsideEdges,
 ];
 
 // Zones come before their children (React Flow rule). withHandles gives each card exactly
@@ -551,5 +691,9 @@ export const clusterNodes: FlowNode[] = withHandles(
 export const clusterSections: SectionFilter[] = [
   { id: "control-plane", label: "Control plane + kubectl", rootIds: ["cp", "kubectl"] },
   { id: "workers", label: "Worker nodes", rootIds: ["w1", "w2"] },
-  { id: "user", label: "User / browser", rootIds: ["browser"] },
+  {
+    id: "outside",
+    label: "Outside: user, load balancer, external DB",
+    rootIds: ["browser", "cloud-lb", "external-db"],
+  },
 ];

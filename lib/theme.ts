@@ -14,6 +14,9 @@ export const KIND_THEME: Record<ComponentKind, KindTheme> = {
   runtime: { color: "#f97316", icon: "CR", label: "Container runtime" },
   pod: { color: "#84cc16", icon: "POD", label: "Workload" },
   service: { color: "#14b8a6", icon: "SVC", label: "Service (stable IP + DNS name)" },
+  loadbalancer: { color: "#38bdf8", icon: "LB", label: "Outside the cluster · cloud" },
+  external: { color: "#94a3b8", icon: "EXT", label: "Outside the cluster" },
+  namespaces: { color: "#818cf8", icon: "NS", label: "Namespaces" },
 };
 
 type ConnectionTheme = { color: string; dashed: boolean; label: string; hint: string };

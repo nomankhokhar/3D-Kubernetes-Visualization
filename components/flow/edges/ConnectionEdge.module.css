@@ -18,3 +18,10 @@
   border-color: var(--accent);
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
 }
+
+/* Walkthrough message dot. */
+.packet {
+  filter: drop-shadow(0 0 6px currentColor);
+  stroke: #fff;
+  stroke-width: 2;
+}

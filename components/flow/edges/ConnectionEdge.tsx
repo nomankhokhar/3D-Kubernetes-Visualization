@@ -48,10 +48,16 @@ export const ConnectionEdge = memo(function ConnectionEdge({
   }
   const { path } = route;
 
-  // Long lines: show the label just after the start, where lines are still apart.
-  const atSource = data?.labelAt === "source";
-  const labelX = atSource ? sourceX + (sourcePosition === "left" ? -48 : 48) : route.labelX;
-  const labelY = atSource ? sourceY : route.labelY;
+  // Crowded lines: show the label near one end, where lines are still apart.
+  const nearEnd = (x: number, y: number, side: string) => ({ x: x + (side === "left" ? -48 : 48), y });
+  const label =
+    data?.labelAt === "source"
+      ? nearEnd(sourceX, sourceY, sourcePosition)
+      : data?.labelAt === "target"
+        ? nearEnd(targetX, targetY, targetPosition)
+        : { x: route.labelX, y: route.labelY };
+  const labelX = label.x;
+  const labelY = label.y;
 
   if (!data) return <BaseEdge id={id} path={path} markerStart={markerStart} markerEnd={markerEnd} />;
 
@@ -75,6 +81,19 @@ export const ConnectionEdge = memo(function ConnectionEdge({
           transition: "opacity 0.2s",
         }}
       />
+      {data.packet && (
+        // A dot travelling along the line, showing which way the message goes.
+        <circle r={7} fill={theme.color} className={styles.packet}>
+          <animateMotion
+            dur="1.4s"
+            repeatCount="indefinite"
+            path={path}
+            keyPoints={data.packet === "reverse" ? "1;0" : "0;1"}
+            keyTimes="0;1"
+            calcMode="linear"
+          />
+        </circle>
+      )}
       {lineLabels && (
         <EdgeLabelRenderer>
           <div

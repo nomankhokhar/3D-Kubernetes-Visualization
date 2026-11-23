@@ -1,0 +1,92 @@
+.start {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #326ce5;
+  border-radius: 10px;
+  background: color-mix(in srgb, #326ce5 25%, var(--surface));
+  color: var(--text);
+  font: 600 13px var(--font-geist-sans), sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+
+.start:hover {
+  background: color-mix(in srgb, #326ce5 40%, var(--surface));
+}
+
+.player {
+  width: min(560px, calc(100vw - 48px));
+  padding: 14px 18px 16px;
+  border: 1px solid var(--border);
+  border-top: 3px solid #326ce5;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+}
+
+.command {
+  overflow: hidden;
+  color: var(--text-muted);
+  font: 11px var(--font-geist-mono), monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.dot {
+  flex: 1;
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+}
+
+.done {
+  background: #326ce5;
+}
+
+.title {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.text {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.buttons button {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.buttons button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.buttons .close {
+  margin-left: auto;
+  background: transparent;
+}

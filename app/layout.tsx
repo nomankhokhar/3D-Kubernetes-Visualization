@@ -13,8 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CKA Visualized",
-  description: "Interactive Kubernetes diagrams for CKA revision",
+  title: {
+    default: "3D K8s Visualization",
+    template: "%s · 3D K8s Visualization",
+  },
+  description:
+    "3D K8s Visualization — interactive Kubernetes diagrams for CKA revision. See the control plane, worker nodes, namespaces, Deployments, Services and pods, and click any part to learn what it does.",
+  applicationName: "3D K8s Visualization",
+  keywords: ["Kubernetes", "K8s", "CKA", "visualization", "control plane", "pods", "services"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

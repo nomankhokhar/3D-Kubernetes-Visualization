@@ -12,7 +12,10 @@ export type ComponentKind =
   | "proxy"
   | "runtime"
   | "pod"
-  | "service";
+  | "service"
+  | "loadbalancer"
+  | "external"
+  | "namespaces";
 
 /** How two parts talk to each other. Drives line colour + style. */
 export type ConnectionKind =
@@ -59,6 +62,10 @@ export type ComponentData = LearningNotes & {
   facts?: Fact[];
   /** Labels shown as chips, e.g. "app=web". Services find pods by these. */
   labels?: string[];
+  /** Pod phase shown as a coloured chip (set by a walkthrough): Pending, Running… */
+  status?: string;
+  /** Speech bubble above the card (set by a walkthrough): what it's doing right now. */
+  callout?: string[];
   /** Optional parts (e.g. cloud-controller-manager) are drawn dashed. */
   optional?: boolean;
   emphasis?: Emphasis;
@@ -96,8 +103,11 @@ export type ConnectionData = {
   description: string;
   /** Where the middle segment of the step line runs (flow coords). Keeps lines apart. */
   lane?: { x?: number; y?: number };
-  /** "source": put the label just after the start of the line (for long lines whose middles crowd). */
-  labelAt?: "source";
+  /** A dot moving along the line (set by a walkthrough). */
+  packet?: "forward" | "reverse";
+  /** Put the label just after the start ("source") or just before the end ("target") instead of the
+   *  middle — for lines whose middles crowd together. */
+  labelAt?: "source" | "target";
   emphasis?: Emphasis;
 };
 
@@ -126,3 +136,27 @@ export type FilterState = {
   hiddenSections: string[];
   hiddenKinds: ConnectionKind[];
 };
+
+/* ---------- Walkthrough (step-by-step story played on the diagram) ---------- */
+
+export type WalkthroughStep = {
+  title: string;
+  text: string;
+  /** Cards to light up and zoom to (zone ids are only used for zooming). */
+  nodes: string[];
+  /** Line ids (`source->target`) to light up and animate. */
+  edges: string[];
+  /** Boxes / cards this step creates: hidden (with everything inside) until this step. */
+  creates?: string[];
+  /** Pod status from this step on, e.g. { "pod-web-x2k4p": "Pending" }. */
+  status?: Record<string, string>;
+  /** Lines (from `edges`) whose moving dot travels target → source, e.g. a watch event
+   *  coming FROM the API server along "controller->apiserver". */
+  reverse?: string[];
+  /** What to zoom to, when it should be fewer cards than `nodes` (keeps text readable). */
+  zoom?: string[];
+  /** Speech bubbles: what each card is doing in this step, one short line each. */
+  callouts?: Record<string, string[]>;
+};
+
+export type Walkthrough = { title: string; command: string; steps: WalkthroughStep[] };

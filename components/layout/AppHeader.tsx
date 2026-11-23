@@ -8,7 +8,7 @@ export function AppHeader({ section }: Props) {
     <header className={styles.header}>
       <Link href="/" className={styles.brand}>
         <span className={styles.logo}>K8s</span>
-        CKA Visualized
+        3D K8s Visualization
       </Link>
       {section && (
         <>

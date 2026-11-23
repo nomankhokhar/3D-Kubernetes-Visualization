@@ -181,6 +181,68 @@
   font: 10px/1.5 var(--font-geist-mono), monospace;
 }
 
+/* ---------- Speech bubble (walkthrough) ---------- */
+
+.callout {
+  position: absolute;
+  bottom: calc(100% + 18px);
+  left: -4px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: max-content;
+  max-width: 320px;
+  padding: 8px 11px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  color: #fff;
+  font: 500 12px/1.45 var(--font-geist-mono), monospace;
+  animation: pop 0.25s ease-out;
+}
+
+/* Little tail pointing down at the card. */
+.callout::after {
+  position: absolute;
+  top: 100%;
+  left: 22px;
+  border: 8px solid transparent;
+  border-top-color: var(--accent);
+  content: "";
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Pod phase chip (walkthrough) ---------- */
+
+/* Sits on the top edge (left), like the IP badge on the right, so it never squeezes the title. */
+.status {
+  position: absolute;
+  top: -11px;
+  left: 10px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font: 700 11px/1.5 var(--font-geist-mono), monospace;
+}
+
+.statusPending {
+  color: #fbbf24;
+}
+
+.statusRunning {
+  color: #34d399;
+}
+
 .optional {
   border-style: dashed;
   border-left-style: dashed;

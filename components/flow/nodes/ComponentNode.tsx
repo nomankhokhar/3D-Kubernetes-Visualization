@@ -11,10 +11,7 @@ import styles from "./ComponentNode.module.css";
  * Pods also show their IP (badge) and the containers inside them, each with its port.
  * Optional `facts` (key/value rows) and `labels` (chips) are drawn below.
  */
-export const ComponentNode = memo(function ComponentNode({
-  data,
-  selected,
-}: NodeProps<ComponentNodeType>) {
+export const ComponentNode = memo(function ComponentNode({ data, selected }: NodeProps<ComponentNodeType>) {
   const show = useDisplay();
   const theme = KIND_THEME[data.kind];
   const containers = show.containers ? data.containers : undefined;
@@ -41,6 +38,9 @@ export const ComponentNode = memo(function ComponentNode({
           <span className={styles.title}>{data.title}</span>
           {data.subtitle && <span className={styles.subtitle}>{data.subtitle}</span>}
         </span>
+        {data.status && (
+          <span className={`${styles.status} ${styles[`status${data.status}`] ?? ""}`}>● {data.status}</span>
+        )}
       </div>
 
       {containers && containers.length > 0 && (
@@ -53,8 +53,8 @@ export const ComponentNode = memo(function ComponentNode({
 
       {facts && facts.length > 0 && (
         <dl className={styles.facts}>
-          {facts.map((f) => (
-            <FactRow key={f.key} fact={f} />
+          {facts.map((f, i) => (
+            <FactRow key={i} fact={f} />
           ))}
         </dl>
       )}
@@ -67,6 +67,14 @@ export const ComponentNode = memo(function ComponentNode({
             </li>
           ))}
         </ul>
+      )}
+
+      {data.callout && data.callout.length > 0 && (
+        <div className={styles.callout} role="status">
+          {data.callout.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
       )}
 
       {badge && (

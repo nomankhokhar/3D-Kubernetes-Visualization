@@ -90,11 +90,16 @@ export const KUBECTL: ComponentData = {
   points: [
     "Reads ~/.kube/config to know which cluster and which user.",
     "Every action (get, apply, delete) is just an HTTPS call to kube-apiserver.",
+    "Imperative = tell it what to DO (kubectl run / create / scale / set image). Fast for the exam.",
+    "Declarative = describe what you WANT in YAML, then kubectl apply -f. Re-apply after edits.",
+    "kubectl explain <resource>.<field> shows the docs for any field — works offline in the exam.",
   ],
   commands: [
     "kubectl run nginx --image=nginx",
     "kubectl create deployment nginx --image=nginx --replicas=3",
     "kubectl run nginx --image=nginx --dry-run=client -o yaml",
+    "kubectl apply -f app.yaml          # declarative",
+    "kubectl explain pod.spec.containers.ports",
   ],
   examTrap: "Use --dry-run=client -o yaml to generate YAML fast instead of writing it from scratch.",
 };
