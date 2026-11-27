@@ -43,7 +43,9 @@
   border-radius: 8px;
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--accent);
-  font: 700 10px/1 var(--font-geist-mono), monospace;
+  font:
+    700 10px/1 var(--font-geist-mono),
+    monospace;
   letter-spacing: 0.02em;
 }
 
@@ -76,7 +78,9 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 25%, var(--bg));
   color: color-mix(in srgb, var(--accent) 35%, #fff);
-  font: 700 13px/1.4 var(--font-geist-mono), monospace;
+  font:
+    700 13px/1.4 var(--font-geist-mono),
+    monospace;
 }
 
 .ipBadge {
@@ -121,7 +125,9 @@
 .containerImage {
   overflow: hidden;
   color: var(--text-muted);
-  font: 10px var(--font-geist-mono), monospace;
+  font:
+    10px var(--font-geist-mono),
+    monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -132,7 +138,9 @@
   border-radius: 5px;
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   color: color-mix(in srgb, var(--accent) 35%, #fff);
-  font: 700 12px/1.4 var(--font-geist-mono), monospace;
+  font:
+    700 12px/1.4 var(--font-geist-mono),
+    monospace;
 }
 
 /* ---------- Facts (key / value rows) ---------- */
@@ -159,7 +167,9 @@
 
 .factValue {
   color: color-mix(in srgb, var(--accent) 30%, #fff);
-  font: 600 11px var(--font-geist-mono), monospace;
+  font:
+    600 11px var(--font-geist-mono),
+    monospace;
   text-align: right;
 }
 
@@ -178,7 +188,9 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: color-mix(in srgb, var(--accent) 25%, #fff);
-  font: 10px/1.5 var(--font-geist-mono), monospace;
+  font:
+    10px/1.5 var(--font-geist-mono),
+    monospace;
 }
 
 /* ---------- Speech bubble (walkthrough) ---------- */
@@ -192,15 +204,35 @@
   flex-direction: column;
   gap: 3px;
   width: max-content;
-  max-width: 320px;
+  /* Wide enough for an indented YAML line (~70 characters) without wrapping. */
+  max-width: 560px;
   padding: 8px 11px;
   border: 1px solid var(--accent);
   border-radius: 9px;
   background: color-mix(in srgb, var(--accent) 14%, var(--bg));
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   color: #fff;
-  font: 500 12px/1.45 var(--font-geist-mono), monospace;
+  font:
+    500 12px/1.45 var(--font-geist-mono),
+    monospace;
   animation: pop 0.25s ease-out;
+}
+
+/* Keep each line's leading spaces, so YAML and `\` continuations stay indented. */
+.callout p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* "$ kubectl …" lines: the command you type. */
+.callout .cmd {
+  color: #7ee787;
+  font-weight: 700;
+}
+
+/* "# file.yaml" lines: a note, not part of the YAML. */
+.callout .comment {
+  color: #9aa4b2;
 }
 
 /* Little tail pointing down at the card. */
@@ -232,7 +264,9 @@
   border-radius: 999px;
   background: var(--bg);
   color: var(--text-muted);
-  font: 700 11px/1.5 var(--font-geist-mono), monospace;
+  font:
+    700 11px/1.5 var(--font-geist-mono),
+    monospace;
 }
 
 .statusPending {
@@ -241,6 +275,17 @@
 
 .statusRunning {
   color: #34d399;
+}
+
+.statusEvicted,
+.statusOOMKilled,
+.statusTerminating,
+.statusRejected {
+  color: #f87171;
+}
+
+.statusMirror {
+  color: #cbd5e1;
 }
 
 .optional {

@@ -1,3 +1,11 @@
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100vw - 420px);
+}
+
 .start {
   height: 38px;
   padding: 0 16px;
@@ -5,7 +13,9 @@
   border-radius: 10px;
   background: color-mix(in srgb, #326ce5 25%, var(--surface));
   color: var(--text);
-  font: 600 13px var(--font-geist-sans), sans-serif;
+  font:
+    600 13px var(--font-geist-sans),
+    sans-serif;
   cursor: pointer;
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
 }
@@ -28,7 +38,9 @@
 .command {
   overflow: hidden;
   color: var(--text-muted);
-  font: 11px var(--font-geist-mono), monospace;
+  font:
+    11px var(--font-geist-mono),
+    monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -84,6 +96,51 @@
 .buttons button:disabled {
   color: var(--text-muted);
   cursor: default;
+}
+
+.introCard {
+  width: min(680px, calc(100vw - 48px));
+}
+
+.kicker {
+  color: #6b9bff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.introCard .title {
+  margin-top: 4px;
+  font-size: 18px;
+}
+
+.label {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plan {
+  margin: 4px 0 10px;
+  padding-left: 22px;
+  columns: 2;
+  column-gap: 28px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.plan li {
+  break-inside: avoid;
+}
+
+.buttons .go {
+  border-color: #326ce5;
+  background: color-mix(in srgb, #326ce5 35%, var(--surface));
+  font-weight: 600;
 }
 
 .buttons .close {

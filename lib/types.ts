@@ -15,17 +15,17 @@ export type ComponentKind =
   | "service"
   | "loadbalancer"
   | "external"
-  | "namespaces";
+  | "namespaces"
+  | "node"
+  | "stage"
+  | "policy"
+  | "admission"
+  | "file"
+  | "configmap";
 
 /** How two parts talk to each other. Drives line colour + style. */
 export type ConnectionKind =
-  | "request"
-  | "watch"
-  | "storage"
-  | "runtime"
-  | "network"
-  | "traffic"
-  | "dns";
+  "request" | "watch" | "storage" | "runtime" | "network" | "traffic" | "dns" | "pipeline" | "policy";
 
 export type Side = "top" | "right" | "bottom" | "left";
 
@@ -44,7 +44,7 @@ export type LearningNotes = {
 };
 
 /** A container drawn inside a pod card. */
-export type ContainerSpec = { name: string; image: string; port: number };
+export type ContainerSpec = { name: string; image: string; port?: number };
 
 /** One "key  value" row on a card, e.g. { key: "clusterIP", value: "10.96.12.5" }. */
 export type Fact = { key: string; value: string };
@@ -87,7 +87,9 @@ export type ZoneVariant =
   | "pods"
   | "namespace"
   | "deployment"
-  | "replicaset";
+  | "replicaset"
+  | "daemonset"
+  | "scheduler";
 
 export type ZoneData = LearningNotes & {
   variant: ZoneVariant;
@@ -103,6 +105,8 @@ export type ConnectionData = {
   description: string;
   /** Where the middle segment of the step line runs (flow coords). Keeps lines apart. */
   lane?: { x?: number; y?: number };
+  /** Turning points (flow coords) for lines that need more than one turn. Overrides `lane`. */
+  via?: { x: number; y: number }[];
   /** A dot moving along the line (set by a walkthrough). */
   packet?: "forward" | "reverse";
   /** Put the label just after the start ("source") or just before the end ("target") instead of the
@@ -157,6 +161,22 @@ export type WalkthroughStep = {
   zoom?: string[];
   /** Speech bubbles: what each card is doing in this step, one short line each. */
   callouts?: Record<string, string[]>;
+  /** Cards that disappear AFTER this step (e.g. an evicted pod: shown as Evicted, then gone). */
+  removes?: string[];
 };
 
-export type Walkthrough = { title: string; command: string; steps: WalkthroughStep[] };
+export type Walkthrough = {
+  title: string;
+  command: string;
+  /** Shown before step 1 (on the empty cluster): what we'll do, and the real-world example. */
+  intro?: { goal: string; example: string };
+  steps: WalkthroughStep[];
+  /** Cards that exist only while this walkthrough plays (hidden in the normal diagram). */
+  only?: string[];
+  /** Diagram cards hidden while this walkthrough plays: an `only` card takes their place
+   *  (e.g. a node card with nothing requested yet, for a story on an empty cluster). */
+  hides?: string[];
+  /** The cluster starts EMPTY when a walkthrough plays (see FlowCanvas `workloadAreas`).
+   *  These objects already exist at step 1 (e.g. the pod that will be evicted). */
+  keep?: string[];
+};

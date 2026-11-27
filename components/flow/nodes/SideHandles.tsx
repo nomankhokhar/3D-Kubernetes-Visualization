@@ -14,7 +14,7 @@ const POSITION: Record<Side, Position> = {
 const placement = ({ side, at }: HandleSpec): CSSProperties =>
   side === "top" || side === "bottom" ? { left: `${at}%` } : { top: `${at}%` };
 
-/** Invisible connection points, one per line that touches this card. */
+/** Connection points, one per line that touches this card, drawn as small dots. */
 export function SideHandles({ handles = [] }: { handles?: HandleSpec[] }) {
   return (
     <>

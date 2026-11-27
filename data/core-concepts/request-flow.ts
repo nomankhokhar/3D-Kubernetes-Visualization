@@ -9,7 +9,7 @@ import type { Walkthrough, WalkthroughStep } from "@/lib/types";
  *
  * The web Deployment, ReplicaSets and pods are hidden at the start; each step `creates` what it
  * makes. Moving dots show which way each message goes (`reverse` = from the API server out).
- * The frontend namespace and web-svc already exist (the command uses -n frontend).
+ * The cluster starts empty (other apps hidden); only web-svc already exists, in frontend.
  * Ids match data/core-concepts/cluster-architecture.ts.
  */
 
@@ -205,5 +205,7 @@ const steps: WalkthroughStep[] = [
 export const CREATE_DEPLOYMENT_FLOW: Walkthrough = {
   title: "Request flow",
   command: "kubectl create deployment web --image=nginx:1.27 --replicas=3 -n frontend",
+  // The cluster starts empty; only web-svc already exists (made earlier), so its endpoints fill in at the end.
+  keep: ["w1-pods-ns-frontend-svc", "w2-pods-ns-frontend-svc"],
   steps: steps.map((s, i) => ({ ...s, title: `${i + 1} · ${s.title}` })),
 };

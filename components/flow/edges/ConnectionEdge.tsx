@@ -1,6 +1,6 @@
 import { memo, useRef, type CSSProperties } from "react";
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type EdgeProps } from "@xyflow/react";
-import { lanePath } from "@/lib/lane-path";
+import { lanePath, viaPath } from "@/lib/lane-path";
 import { CONNECTION_THEME } from "@/lib/theme";
 import type { ConnectionEdgeType } from "@/lib/types";
 import { useDisplay } from "../display-context";
@@ -32,7 +32,12 @@ export const ConnectionEdge = memo(function ConnectionEdge({
   // A vertical lane keeps this line away from its neighbours. Our own path honours it in every
   // case; React Flow's smooth-step is used for lines without one.
   const laneX = data?.lane?.x === undefined ? undefined : data.lane.x + shiftX;
-  const route = laneX !== undefined ? lanePath(sourceX, sourceY, targetX, targetY, laneX) : smoothStep();
+  const via = data?.via?.map((p) => ({ x: p.x + shiftX, y: p.y + shiftY }));
+  const route = via
+    ? viaPath([{ x: sourceX, y: sourceY }, ...via, { x: targetX, y: targetY }])
+    : laneX !== undefined
+      ? lanePath(sourceX, sourceY, targetX, targetY, laneX)
+      : smoothStep();
   function smoothStep() {
     const [path, labelX, labelY] = getSmoothStepPath({
       sourceX,

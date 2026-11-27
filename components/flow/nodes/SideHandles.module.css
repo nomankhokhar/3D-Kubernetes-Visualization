@@ -1,4 +1,12 @@
+/* A small dot where a line touches the card, in the card's colour. */
 .handle {
-  opacity: 0;
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
   pointer-events: none;
 }

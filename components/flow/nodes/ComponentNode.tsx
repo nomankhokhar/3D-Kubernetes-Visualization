@@ -71,8 +71,19 @@ export const ComponentNode = memo(function ComponentNode({ data, selected }: Nod
 
       {data.callout && data.callout.length > 0 && (
         <div className={styles.callout} role="status">
-          {data.callout.map((line) => (
-            <p key={line}>{line}</p>
+          {data.callout.map((line, i) => (
+            <p
+              key={`${i}-${line}`}
+              className={
+                line.startsWith("$ ")
+                  ? styles.cmd
+                  : line.trimStart().startsWith("# ")
+                    ? styles.comment
+                    : undefined
+              }
+            >
+              {line}
+            </p>
           ))}
         </div>
       )}
@@ -94,7 +105,7 @@ function ContainerRow({ container }: { container: ContainerSpec }) {
         <span className={styles.containerName}>{container.name}</span>
         <span className={styles.containerImage}>{container.image}</span>
       </span>
-      <span className={styles.containerPort}>:{container.port}</span>
+      {container.port !== undefined && <span className={styles.containerPort}>:{container.port}</span>}
     </li>
   );
 }

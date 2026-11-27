@@ -20,7 +20,8 @@ export default function CoreConceptsPage() {
         initialNodes={clusterNodes}
         edges={clusterEdges}
         sections={clusterSections}
-        walkthrough={CREATE_DEPLOYMENT_FLOW}
+        walkthroughs={[CREATE_DEPLOYMENT_FLOW]}
+        workloadAreas={["cp-pods", "w1-pods", "w2-pods"]}
       />
     </main>
   );
