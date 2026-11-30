@@ -279,11 +279,15 @@
 
 .statusEvicted,
 .statusOOMKilled,
+.statusError,
+.statusExited,
+.statusCrashLoopBackOff,
 .statusTerminating,
 .statusRejected {
   color: #f87171;
 }
 
+.statusCompleted,
 .statusMirror {
   color: #cbd5e1;
 }

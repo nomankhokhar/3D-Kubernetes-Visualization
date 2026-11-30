@@ -21,11 +21,24 @@ export type ComponentKind =
   | "policy"
   | "admission"
   | "file"
-  | "configmap";
+  | "configmap"
+  | "apiservice"
+  | "logfile"
+  | "journal";
 
 /** How two parts talk to each other. Drives line colour + style. */
 export type ConnectionKind =
-  "request" | "watch" | "storage" | "runtime" | "network" | "traffic" | "dns" | "pipeline" | "policy";
+  | "request"
+  | "watch"
+  | "storage"
+  | "runtime"
+  | "network"
+  | "traffic"
+  | "dns"
+  | "pipeline"
+  | "policy"
+  | "metrics"
+  | "logs";
 
 export type Side = "top" | "right" | "bottom" | "left";
 

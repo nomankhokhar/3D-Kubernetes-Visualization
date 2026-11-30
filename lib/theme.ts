@@ -23,8 +23,12 @@ export const KIND_THEME: Record<ComponentKind, KindTheme> = {
   admission: { color: "#eab308", icon: "ADM", label: "Admission control (inside kube-apiserver)" },
   file: { color: "#cbd5e1", icon: "YAML", label: "File on the node's disk" },
   configmap: { color: "#2dd4bf", icon: "CM", label: "ConfigMap" },
+  apiservice: { color: "#38bdf8", icon: "AGG", label: "APIService · extra API served by a pod" },
+  logfile: { color: "#facc15", icon: "LOG", label: "Log files on the node's disk" },
+  journal: { color: "#a3a3a3", icon: "JRN", label: "systemd journal · logs of services" },
 };
 
+/** Line colours + legend text, per kind of connection. */
 type ConnectionTheme = { color: string; dashed: boolean; label: string; hint: string };
 
 export const CONNECTION_THEME: Record<ConnectionKind, ConnectionTheme> = {
@@ -52,6 +56,13 @@ export const CONNECTION_THEME: Record<ConnectionKind, ConnectionTheme> = {
     hint: "Queue → Filter → Score → Bind",
   },
   policy: { color: "#fb7185", dashed: true, label: "Applies a rule", hint: "Policy object → what it limits" },
+  metrics: {
+    color: "#f472b6",
+    dashed: true,
+    label: "Metrics",
+    hint: "CPU / memory numbers: kubelet → metrics-server → kubectl top",
+  },
+  logs: { color: "#facc15", dashed: false, label: "Logs", hint: "stdout → file on the node → kubectl logs" },
 };
 
 type ZoneTheme = {
